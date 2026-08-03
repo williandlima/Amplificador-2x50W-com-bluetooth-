@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph FONTE["Alimentação"]
+        AC[Rede AC 110/220V] --> PSU["Fonte chaveada\n24V / 4-5A"]
+        PSU --> BUCK["Buck 24V->5V\n(lógica)"]
+    end
+
+    subgraph BT["Recepção Bluetooth"]
+        PHONE(("Celular / Fonte de áudio")) -.A2DP.-> ESP32
+        ESP32["ESP32-WROOM\n(BT Classic)\nBluetoothA2DPSink"]
+    end
+
+    subgraph CONV["Conversão D/A"]
+        DAC["DAC PCM5102A\nI2S -> Analógico L/R"]
+    end
+
+    subgraph AMP["Amplificação"]
+        TPA["TPA3116D2\nClasse D\n2x50W @ 4ohm"]
+    end
+
+    subgraph SAIDA["Saída"]
+        SPK_L["Alto-falante 40W (L)"]
+        SPK_R["Alto-falante 40W (R)"]
+    end
+
+    subgraph UI["Opcional - Interface"]
+        OLED["Display OLED I2C"]
+        ENC["Botões / Encoder"]
+    end
+
+    ESP32 -- "I2S (BCK/WS/DATA)" --> DAC
+    DAC -- "Áudio analógico L" --> TPA
+    DAC -- "Áudio analógico R" --> TPA
+    TPA --> SPK_L
+    TPA --> SPK_R
+
+    BUCK -- "5V" --> ESP32
+    BUCK -- "5V" --> DAC
+    PSU -- "24V (PVCC)" --> TPA
+
+    ESP32 <-. "I2C / GPIO" .-> OLED
+    ESP32 <-. "GPIO" .-> ENC
